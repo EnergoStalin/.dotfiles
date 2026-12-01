@@ -1,6 +1,6 @@
 ---
 name: bakin-save-editor
-description: read and patch RPG Developer Bakin (YUKAR / Yukar engine) save files (.sgs). use when a user asks to unlock a gallery or recollection room, set switches or variables, edit flags, inspect save state, or otherwise modify savedata for a Bakin game such as 生贄聖女 / Sacrificial Saint Charlotte. covers the YUKRDATA binary layout, cross-save Save_xx.sgs, slot saves Save_01.sgs and Save_auto.sgs, and safe backup and verification.
+description: detect RPG Developer Bakin (YUKAR / Yukar engine) games and read or patch their save files (.sgs). use when a user asks whether a game is a Bakin game, to unlock a gallery or recollection room, set switches or variables, edit flags, inspect save state, or otherwise modify savedata for a Bakin game such as 生贄聖女 / Sacrificial Saint Charlotte. covers the YUKRDATA binary layout, cross-save Save_xx.sgs, slot saves Save_01.sgs and Save_auto.sgs, and safe backup and verification.
 ---
 
 # Bakin (YUKAR) Save Editor
@@ -11,10 +11,32 @@ Bakin stores saves as small binary files with the `YUKRDATA` signature. Patch th
 directly to unlock galleries, set switches, or change game variables. Always back
 up first and verify the result re-parses.
 
-Script and format reference live next to this file:
+For a non-Bakin save, or for the generic backup/verify/atomic-replace discipline,
+use the `savegame-safe-modification` skill.
 
+Tools and format reference live next to this file:
+
+- `scripts/bakin_probe.py` — detect a Bakin game, engine version, save files.
 - `scripts/bakin_save.py` — inspect, list, set, unlock, verify.
 - `references/yukar-save-format.md` — IL-derived layout and reverse-engineering notes.
+
+## Detect first
+
+Given a game folder (or its `data` folder, or a path inside it):
+
+```sh
+python3 ~/.dotfiles/opencode/opencode/skills/bakin-save-editor/scripts/bakin_probe.py GAME_ROOT
+python3 .../bakin_probe.py GAME_ROOT --json
+```
+
+It checks for `bakinplayer.exe`, `bakinengine.dll`, `common.dll`, the resource
+pack and `savedata`, reads the engine version out of `common.dll`, and reports
+every `.sgs` save with its container version, chunk sizes, variable count,
+non-zero count and gallery-like names. Exit status `0` means Bakin was detected,
+`1` means it was not. It only reads; it never launches the game.
+
+If the probe reports `game running: yes`, close the game before editing: it
+rewrites saves from memory when it saves.
 
 ## Layout
 
