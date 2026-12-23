@@ -101,7 +101,6 @@ installconfig neovim &
 installconfig opentabletdriver &
 installconfig easyeffects &
 installconfig stow &
-installconfig tmux &
 installconfig xdg-desktop-portal &
 installconfig yazi &
 installconfig sc-controller &
@@ -121,6 +120,7 @@ installconfig imv &
 installconfig opencode &
 
 installifexec "$(getconfig)" lfk lfk &
+installifexec "$HOME" osu osu &
 
 # Workaround for nvim builded from source
 installifexec "$(getconfig)" neovim nvim &
@@ -128,10 +128,11 @@ installifexec "$(getconfig)" mangohud mangohud &
 
 # Workaround for wakatime installed by neovim
 installifexec "$HOME" wakatime ~/.wakatime/wakatime-cli &
-#
+
 # Workaround for nix installed by script
 installifexec "$(getconfig)" nix ~/.nix-profile/bin/nix &
 
+installhome tmux &
 installhome feh &
 installhome vim &
 installhome zsh &
